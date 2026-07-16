@@ -1,0 +1,26 @@
+# Python-specific files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual Environment
+venv/
+ENV/
+env/
+
+# Environment variables (contains sensitive keys)
+.env
+
+# Databases
+*.db
+*.sqlite3
+
+# IDE / Editor settings
+.vscode/
+.idea/
+.gemini/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.swp

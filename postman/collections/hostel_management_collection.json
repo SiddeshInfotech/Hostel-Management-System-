@@ -1,0 +1,1898 @@
+{
+  "info": {
+    "_postman_id": "c1f72a4b-8e2b-477d-bb62-42172b8fbc41",
+    "name": "Hostel Management System API Collection",
+    "description": "Comprehensive Postman Collection for testing Hostel Management System APIs including Student, Room, Allocation, Fee, Complaint, Visitor, and Admin modules with full CRUD flow.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Student APIs",
+      "item": [
+        {
+          "name": "Register Student (Success)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 201\", function () { pm.response.to.have.status(201); });",
+                  "pm.test(\"Response time is less than 500ms\", function () { pm.expect(pm.response.responseTime).to.be.below(500); });",
+                  "pm.test(\"Verify status is success\", function () { pm.expect(pm.response.json().status).to.eql(\"success\"); });",
+                  "pm.test(\"Verify student structure\", function () {",
+                  "    var student = pm.response.json().student;",
+                  "    pm.expect(student).to.have.property('id');",
+                  "    pm.expect(student).to.have.property('name');",
+                  "    pm.expect(student).to.have.property('email');",
+                  "    pm.expect(student.email).to.eql(\"john_postman@test.com\");",
+                  "});",
+                  "var jsonData = pm.response.json();",
+                  "if (jsonData.student && jsonData.student.id) {",
+                  "    pm.environment.set(\"student_id\", jsonData.student.id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"John Postman\",\n  \"email\": \"john_postman@test.com\",\n  \"phone\": \"9988776655\",\n  \"password\": \"password123\",\n  \"confirm_password\": \"password123\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/students/register",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "students",
+                "register"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Register Student (Duplicate Email Error)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"Verify status is error\", function () { pm.expect(pm.response.json().status).to.eql(\"error\"); });",
+                  "pm.test(\"Verify error message\", function () { pm.expect(pm.response.json().message).to.eql(\"Student with this email already registered\"); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"John Postman\",\n  \"email\": \"john_postman@test.com\",\n  \"phone\": \"9988776655\",\n  \"password\": \"password123\",\n  \"confirm_password\": \"password123\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/students/register",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "students",
+                "register"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Register Student (Validation Error - Missing Name)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"Verify status is error\", function () { pm.expect(pm.response.json().status).to.eql(\"error\"); });",
+                  "pm.test(\"Verify error message for missing name\", function () { pm.expect(pm.response.json().message).to.eql(\"Full Name is required\"); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"\",\n  \"email\": \"john_missing@test.com\",\n  \"phone\": \"9988776655\",\n  \"password\": \"password123\",\n  \"confirm_password\": \"password123\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/students/register",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "students",
+                "register"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Register Student (Validation Error - Password Mismatch)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"Verify status is error\", function () { pm.expect(pm.response.json().status).to.eql(\"error\"); });",
+                  "pm.test(\"Verify error message for password mismatch\", function () { pm.expect(pm.response.json().message).to.eql(\"Password and Confirm Password do not match\"); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"John Postman\",\n  \"email\": \"john_diff_pwd@test.com\",\n  \"phone\": \"9988776655\",\n  \"password\": \"password123\",\n  \"confirm_password\": \"different123\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/students/register",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "students",
+                "register"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Login Student (Success)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Verify status is success\", function () { pm.expect(pm.response.json().status).to.eql(\"success\"); });",
+                  "pm.test(\"Verify student exists in response\", function () { pm.expect(pm.response.json().student).to.not.be.undefined; });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"john_postman@test.com\",\n  \"password\": \"password123\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/students/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "students",
+                "login"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Login Student (Invalid Password Error)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 401\", function () { pm.response.to.have.status(401); });",
+                  "pm.test(\"Verify status is error\", function () { pm.expect(pm.response.json().status).to.eql(\"error\"); });",
+                  "pm.test(\"Verify error message\", function () { pm.expect(pm.response.json().message).to.eql(\"Invalid email or password\"); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"john_postman@test.com\",\n  \"password\": \"wrongpassword\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/students/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "students",
+                "login"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get All Students",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Verify status is success\", function () { pm.expect(pm.response.json().status).to.eql(\"success\"); });",
+                  "pm.test(\"Verify students is an array\", function () { pm.expect(pm.response.json().students).to.be.an('array'); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/students",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "students"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Student Profile",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Verify student exists\", function () { pm.expect(pm.response.json().student.name).to.eql(\"John Postman\"); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/students/{{student_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "students",
+                "{{student_id}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Student Profile (Invalid ID)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 404\", function () { pm.response.to.have.status(404); });",
+                  "pm.test(\"Verify status is error\", function () { pm.expect(pm.response.json().status).to.eql(\"error\"); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/students/9999",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "students",
+                "9999"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Update Student Profile",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Verify name changed\", function () { pm.expect(pm.response.json().student.name).to.eql(\"John Postman Updated\"); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"John Postman Updated\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/students/{{student_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "students",
+                "{{student_id}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Delete Student (Placeholder for end of suite)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Verify success status\", function () { pm.expect(pm.response.json().status).to.eql(\"success\"); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "url": {
+              "raw": "{{base_url}}/api/students/{{student_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "students",
+                "{{student_id}}"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Room APIs",
+      "item": [
+        {
+          "name": "Create Room (Success)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 201\", function () { pm.response.to.have.status(201); });",
+                  "pm.test(\"Verify room status is success\", function () { pm.expect(pm.response.json().status).to.eql(\"success\"); });",
+                  "var jsonData = pm.response.json();",
+                  "if (jsonData.room && jsonData.room.id) {",
+                  "    pm.environment.set(\"room_id\", jsonData.room.id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"room_number\": \"RM202B\",\n  \"room_type\": \"Double\",\n  \"capacity\": 2\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/rooms",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "rooms"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Create Room (Duplicate Room Number Error)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"Verify status is error\", function () { pm.expect(pm.response.json().status).to.eql(\"error\"); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"room_number\": \"RM202B\",\n  \"room_type\": \"Double\",\n  \"capacity\": 2\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/rooms",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "rooms"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Create Room (Validation Error - Negative Capacity)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"Verify error message\", function () { pm.expect(pm.response.json().message).to.eql(\"Capacity must be a positive integer\"); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"room_number\": \"RM_NEG\",\n  \"room_type\": \"Double\",\n  \"capacity\": -1\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/rooms",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "rooms"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get All Rooms",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Verify rooms is array\", function () { pm.expect(pm.response.json().rooms).to.be.an('array'); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/rooms",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "rooms"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Room by ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Verify correct room number\", function () { pm.expect(pm.response.json().room.room_number).to.eql(\"RM202B\"); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/rooms/{{room_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "rooms",
+                "{{room_id}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Update Room Capacity & Type",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Verify updated capacity\", function () { pm.expect(pm.response.json().room.capacity).to.eql(3); });",
+                  "pm.test(\"Verify updated room type\", function () { pm.expect(pm.response.json().room.room_type).to.eql(\"Triple\"); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"room_type\": \"Triple\",\n  \"capacity\": 3\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/rooms/{{room_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "rooms",
+                "{{room_id}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Delete Room (Placeholder for end of suite)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () { pm.response.to.have.status(200); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "url": {
+              "raw": "{{base_url}}/api/rooms/{{room_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "rooms",
+                "{{room_id}}"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Room Allocation APIs",
+      "item": [
+        {
+          "name": "Allocate Room (Success)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 201\", function () { pm.response.to.have.status(201); });",
+                  "var jsonData = pm.response.json();",
+                  "if (jsonData.allocation && jsonData.allocation.id) {",
+                  "    pm.environment.set(\"allocation_id\", jsonData.allocation.id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"student_id\": \"{{student_id}}\",\n  \"room_id\": \"{{room_id}}\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/allocations",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "allocations"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Allocate Room (Duplicate Active Allocation Error)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"Verify duplicate error message\", function () {",
+                  "    pm.expect(pm.response.json().message).to.contain(\"Student already has an active room allocation\");",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"student_id\": \"{{student_id}}\",\n  \"room_id\": \"{{room_id}}\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/allocations",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "allocations"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get All Allocations",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Verify allocations is array\", function () { pm.expect(pm.response.json().allocations).to.be.an('array'); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/allocations",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "allocations"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Allocation by ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Verify allocation status is Active\", function () { pm.expect(pm.response.json().allocation.status).to.eql(\"Active\"); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/allocations/{{allocation_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "allocations",
+                "{{allocation_id}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Update Allocation Date",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Verify allocation date updated\", function () { pm.expect(pm.response.json().allocation.allocation_date).to.eql(\"2026-07-01\"); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"allocation_date\": \"2026-07-01\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/allocations/{{allocation_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "allocations",
+                "{{allocation_id}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Deallocate Room",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Verify status is Terminated\", function () { pm.expect(pm.response.json().allocation.status).to.eql(\"Terminated\"); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"leave_date\": \"2026-07-15\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/allocations/{{allocation_id}}/deallocate",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "allocations",
+                "{{allocation_id}}",
+                "deallocate"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Delete Allocation (Placeholder for end of suite)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () { pm.response.to.have.status(200); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "url": {
+              "raw": "{{base_url}}/api/allocations/{{allocation_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "allocations",
+                "{{allocation_id}}"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Fee APIs",
+      "item": [
+        {
+          "name": "Create Fee (Success)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 201\", function () { pm.response.to.have.status(201); });",
+                  "var jsonData = pm.response.json();",
+                  "if (jsonData.fee && jsonData.fee.id) {",
+                  "    pm.environment.set(\"fee_id\", jsonData.fee.id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"student_id\": \"{{student_id}}\",\n  \"amount\": 5500.0,\n  \"due_date\": \"2026-08-15\",\n  \"status\": \"Unpaid\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/fees",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "fees"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Create Fee (Validation Error - Invalid Amount)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"Verify amount error message\", function () { pm.expect(pm.response.json().message).to.eql(\"Amount must be a positive number\"); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"student_id\": \"{{student_id}}\",\n  \"amount\": -500.0,\n  \"due_date\": \"2026-08-15\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/fees",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "fees"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get All Fees",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Verify fees array\", function () { pm.expect(pm.response.json().fees).to.be.an('array'); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/fees",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "fees"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Fee by ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Verify fee amount matches\", function () { pm.expect(pm.response.json().fee.amount).to.eql(5500.00); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/fees/{{fee_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "fees",
+                "{{fee_id}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Update Fee Amount",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Verify fee amount updated\", function () { pm.expect(pm.response.json().fee.amount).to.eql(6000.00); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": 6000.0\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/fees/{{fee_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "fees",
+                "{{fee_id}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Pay Fee",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Verify fee status paid\", function () { pm.expect(pm.response.json().fee.status).to.eql(\"Paid\"); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{base_url}}/api/fees/{{fee_id}}/pay",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "fees",
+                "{{fee_id}}",
+                "pay"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Delete Fee (Placeholder for end of suite)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () { pm.response.to.have.status(200); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "url": {
+              "raw": "{{base_url}}/api/fees/{{fee_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "fees",
+                "{{fee_id}}"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Complaint APIs",
+      "item": [
+        {
+          "name": "Submit Complaint (Success)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 201\", function () { pm.response.to.have.status(201); });",
+                  "var jsonData = pm.response.json();",
+                  "if (jsonData.complaint && jsonData.complaint.id) {",
+                  "    pm.environment.set(\"complaint_id\", jsonData.complaint.id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"student_id\": \"{{student_id}}\",\n  \"title\": \"Electricity Issue\",\n  \"description\": \"Fan is not working in the room.\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/complaints",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "complaints"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Submit Complaint (Validation Error - Missing Title)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"Verify status is error\", function () { pm.expect(pm.response.json().status).to.eql(\"error\"); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"student_id\": \"{{student_id}}\",\n  \"title\": \"\",\n  \"description\": \"Fan is not working in the room.\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/complaints",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "complaints"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get All Complaints",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () { pm.response.to.have.status(200); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/complaints",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "complaints"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Complaint by ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Verify complaint title matches\", function () { pm.expect(pm.response.json().complaint.title).to.eql(\"Electricity Issue\"); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/complaints/{{complaint_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "complaints",
+                "{{complaint_id}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Update Complaint Status (Admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Verify updated status\", function () { pm.expect(pm.response.json().complaint.status).to.eql(\"In Progress\"); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"In Progress\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/complaints/{{complaint_id}}/status",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "complaints",
+                "{{complaint_id}}",
+                "status"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Update Complaint Fields",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () { pm.response.to.have.status(200); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Electricity Issue Updated\",\n  \"description\": \"Fan and tube light are not working.\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/complaints/{{complaint_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "complaints",
+                "{{complaint_id}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Delete Complaint (Placeholder for end of suite)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () { pm.response.to.have.status(200); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "url": {
+              "raw": "{{base_url}}/api/complaints/{{complaint_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "complaints",
+                "{{complaint_id}}"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Visitor APIs",
+      "item": [
+        {
+          "name": "Register Visitor (Success)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 201\", function () { pm.response.to.have.status(201); });",
+                  "var jsonData = pm.response.json();",
+                  "if (jsonData.visitor && jsonData.visitor.id) {",
+                  "    pm.environment.set(\"visitor_id\", jsonData.visitor.id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"student_id\": \"{{student_id}}\",\n  \"name\": \"Robert Postman\",\n  \"relationship\": \"Uncle\",\n  \"phone\": \"9876543210\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/visitors",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "visitors"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Register Visitor (Validation Error - Invalid Mobile)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"Verify invalid mobile error\", function () { pm.expect(pm.response.json().message).to.eql(\"Mobile number must be exactly 10 digits\"); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"student_id\": \"{{student_id}}\",\n  \"name\": \"Robert Postman\",\n  \"relationship\": \"Uncle\",\n  \"phone\": \"987654\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/visitors",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "visitors"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get All Visitors",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () { pm.response.to.have.status(200); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/visitors",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "visitors"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Visitor by ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Verify visitor name\", function () { pm.expect(pm.response.json().visitor.name).to.eql(\"Robert Postman\"); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/visitors/{{visitor_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "visitors",
+                "{{visitor_id}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Update Visitor Details",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Verify relation updated\", function () { pm.expect(pm.response.json().visitor.relationship).to.eql(\"Guardian\"); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"relationship\": \"Guardian\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/visitors/{{visitor_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "visitors",
+                "{{visitor_id}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Visitor Checkout",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Verify checkout time is set\", function () { pm.expect(pm.response.json().visitor.check_out_time).to.not.be.null; });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{base_url}}/api/visitors/{{visitor_id}}/checkout",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "visitors",
+                "{{visitor_id}}",
+                "checkout"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Delete Visitor (Placeholder for end of suite)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () { pm.response.to.have.status(200); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "url": {
+              "raw": "{{base_url}}/api/visitors/{{visitor_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "visitors",
+                "{{visitor_id}}"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin APIs",
+      "item": [
+        {
+          "name": "Admin Login (Success)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () { pm.response.to.have.status(200); });",
+                  "var jsonData = pm.response.json();",
+                  "if (jsonData.admin && jsonData.admin.id) {",
+                  "    pm.environment.set(\"admin_id\", jsonData.admin.id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@test.com\",\n  \"password\": \"admin123\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/admin/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "login"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Admin Login (Invalid Password Error)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 401\", function () { pm.response.to.have.status(401); });",
+                  "pm.test(\"Verify status is error\", function () { pm.expect(pm.response.json().status).to.eql(\"error\"); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@test.com\",\n  \"password\": \"wrongpassword\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/admin/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "login"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Admin Profile",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Verify admin name\", function () { pm.expect(pm.response.json().admin.email).to.eql(\"admin@test.com\"); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/admin/profile/{{admin_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "profile",
+                "{{admin_id}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Update Admin Profile Details",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Verify updated name\", function () { pm.expect(pm.response.json().admin.name).to.eql(\"System Admin Updated\"); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"System Admin Updated\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/admin/profile/{{admin_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "profile",
+                "{{admin_id}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Admin Change Password",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () { pm.response.to.have.status(200); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"admin_id\": \"{{admin_id}}\",\n  \"current_password\": \"admin123\",\n  \"new_password\": \"adminnewpassword123\",\n  \"confirm_password\": \"adminnewpassword123\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/admin/change-password",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "change-password"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Admin Dashboard Metrics",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Verify dashboard metrics properties exist\", function () {",
+                  "    var db = pm.response.json().dashboard;",
+                  "    pm.expect(db).to.have.property('total_students');",
+                  "    pm.expect(db).to.have.property('total_rooms');",
+                  "    pm.expect(db).to.have.property('available_rooms');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/admin/dashboard",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "dashboard"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Delete Admin Profile (Expected to fail with 400 since it is the last admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"Verify error message\", function () { pm.expect(pm.response.json().message).to.eql(\"Cannot delete the only administrator account\"); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "url": {
+              "raw": "{{base_url}}/api/admin/profile/{{admin_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "profile",
+                "{{admin_id}}"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

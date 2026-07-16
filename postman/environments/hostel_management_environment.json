@@ -1,0 +1,63 @@
+{
+  "id": "e44d5cbf-ea22-4217-bc45-ff1a2b7fbc41",
+  "name": "Hostel Management System Environment",
+  "values": [
+    {
+      "key": "base_url",
+      "value": "http://127.0.0.1:5000",
+      "type": "default",
+      "enabled": true
+    },
+    {
+      "key": "jwt_token",
+      "value": "",
+      "type": "secret",
+      "enabled": true
+    },
+    {
+      "key": "student_id",
+      "value": "",
+      "type": "default",
+      "enabled": true
+    },
+    {
+      "key": "room_id",
+      "value": "",
+      "type": "default",
+      "enabled": true
+    },
+    {
+      "key": "allocation_id",
+      "value": "",
+      "type": "default",
+      "enabled": true
+    },
+    {
+      "key": "fee_id",
+      "value": "",
+      "type": "default",
+      "enabled": true
+    },
+    {
+      "key": "complaint_id",
+      "value": "",
+      "type": "default",
+      "enabled": true
+    },
+    {
+      "key": "visitor_id",
+      "value": "",
+      "type": "default",
+      "enabled": true
+    },
+    {
+      "key": "admin_id",
+      "value": "",
+      "type": "default",
+      "enabled": true
+    }
+  ],
+  "_postman_variable_scope": "environment",
+  "_postman_exported_at": "2026-07-15T02:48:00Z",
+  "_postman_exported_by": "0"
+}
